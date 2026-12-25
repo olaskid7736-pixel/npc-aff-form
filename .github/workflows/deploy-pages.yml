@@ -41,6 +41,17 @@ jobs:
           base64 --decode /tmp/portal-adjustments-6.patch.gz.b64 | gzip -dc | patch --batch -p1 -d extracted
           cat portal-overrides/patch7-*.b64 > /tmp/portal-adjustments-7.patch.gz.b64
           base64 --decode /tmp/portal-adjustments-7.patch.gz.b64 | gzip -dc | patch --batch -p1 -d extracted
+      - name: Configure the portal for the dedicated Supabase project
+        run: |
+          cat > extracted/adult-attestation-portal/config.js <<'EOF'
+          /* Public browser configuration. Publishable keys are designed for client use. */
+          window.APP_CONFIG = {
+            SUPABASE_URL: "https://lpxkjcwppwmuwbcesitj.supabase.co",
+            SUPABASE_ANON_KEY: "sb_publishable_0NO_cB8asOCDwIk0swrFHA_7clpibPP",
+            ADMIN_EMAIL: "olaskid7736@gmail.com",
+            DRAFT_TTL_DAYS: 30
+          };
+          EOF
       - name: Copy portal to Pages output
         run: cp -a extracted/adult-attestation-portal/. _site/
       - name: Configure Pages
