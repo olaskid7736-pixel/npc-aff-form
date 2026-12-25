@@ -48,7 +48,7 @@ jobs:
           window.APP_CONFIG = {
             SUPABASE_URL: "https://lpxkjcwppwmuwbcesitj.supabase.co",
             SUPABASE_ANON_KEY: "sb_publishable_0NO_cB8asOCDwIk0swrFHA_7clpibPP",
-            ADMIN_EMAIL: "olaskid7736@gmail.com",
+            ADMIN_EMAIL: "olaskid773@gmail.com",
             DRAFT_TTL_DAYS: 30
           };
           EOF
