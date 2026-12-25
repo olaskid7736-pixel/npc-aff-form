@@ -1,0 +1,6 @@
+project_id = "lpxkjcwppwmuwbcesitj"
+
+[functions.submit-adult-attestation]
+# Public customer form submissions do not require a customer login.
+# Keep CORS restricted in the function source and add abuse controls before live use.
+verify_jwt = false
