@@ -29,6 +29,8 @@ jobs:
         run: |
           cat portal-overrides/patch-*.b64 > /tmp/portal-adjustments.patch.gz.b64
           base64 --decode /tmp/portal-adjustments.patch.gz.b64 | gzip -dc | patch --batch -p1 -d extracted
+          cat portal-overrides/patch2-*.b64 > /tmp/portal-adjustments-2.patch.gz.b64
+          base64 --decode /tmp/portal-adjustments-2.patch.gz.b64 | gzip -dc | patch --batch -p1 -d extracted
       - name: Copy portal to Pages output
         run: cp -a extracted/adult-attestation-portal/. _site/
       - name: Configure Pages
