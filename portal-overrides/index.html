@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b46">
+  <title>Adult Attestation Application</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header class="site-header"><div class="header-inner"><div class="brand-mark">AA</div><div><div class="brand-name">Adult Attestation</div><div class="brand-subtitle">Application portal</div></div><a class="admin-link" href="admin.html">Admin</a></div></header>
+<main class="shell">
+  <section class="intro">
+    <p class="eyebrow">CUSTOMER APPLICATION</p>
+    <h1>Complete your application</h1>
+    <p>Enter the applicant's information carefully. Your progress is saved on this device automatically.</p>
+    <div class="save-line"><span class="save-dot"></span><span id="saveStatus">Loading form data…</span><button type="button" class="text-button" id="newFormBtn">Fill a new form</button></div>
+  </section>
+
+  <div class="notice"><strong>Privacy notice:</strong> Use a private device. This unfinished form is saved in this browser for up to 30 days. Anyone with access to this device/browser may be able to view the draft. Do not use a shared or public device.</div>
+
+  <div class="stepper"><div class="step active" id="stepOne"><span>1</span><b>Applicant information</b></div><div class="step-line"></div><div class="step" id="stepTwo"><span>2</span><b>Review & submit</b></div></div>
+
+  <form id="applicationForm" novalidate>
+    <div id="formView">
+      <section class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">SECTION 01</p><h2>Applicant information</h2></div><span class="section-count">Personal details</span></div>
+        <div class="form-grid">
+          <label>Surname <em>*</em><input name="surname" autocomplete="family-name" required maxlength="80"></label>
+          <label>First name <em>*</em><input name="firstname" autocomplete="given-name" required maxlength="80"></label>
+          <label>Middle name<input name="middlename" maxlength="100"><small>Leave blank if the applicant has no middle name.</small></label>
+          <label>Sex <em>*</em><select name="sex" required><option value="">Choose sex</option><option value="1">Male</option><option value="2">Female</option></select></label>
+          <label>Date of birth <em>*</em><input type="date" name="date_of_birth" id="dateOfBirth" required><small id="dateOfBirthWords" class="date-words" aria-live="polite">The selected month will appear in words here.</small></label>
+          <label>Marital status <em>*</em><select name="marital_status" required><option value="1" selected>Married</option><option value="2">Single</option><option value="3">Widowed</option><option value="4">Divorced</option><option value="5">Separated</option></select></label>
+          <label>Highest education <em>*</em><select name="highest_education" required><option value="1">Koranic</option><option value="2">First School Leaving Certificate</option><option value="3">SSCE / Secondary school</option><option value="4">NCE</option><option value="5">OND</option><option value="6">HND</option><option value="7" selected>Bachelor's degree</option><option value="8">Postgraduate</option><option value="9">Master's degree</option><option value="10">Doctorate / PhD</option><option value="11">No education</option></select></label>
+          <label>Occupation <em>*</em><input name="occupation_label" id="occupationInput" list="occupationOptions" autocomplete="off" required><datalist id="occupationOptions"></datalist><input type="hidden" name="occupation_id" value="366"><small>Type to search and choose an occupation from the list.</small></label>
+          <label>Identity document <em>*</em><select name="identity_kind" id="identityKind" required><option value="none" selected>No passport / other ID supplied</option><option value="passport">Nigerian passport</option><option value="other">Other ID</option></select></label>
+          <label id="passportWrap" class="hidden">Nigerian passport number <em>*</em><input name="passport_number" maxlength="40" autocomplete="off"></label>
+          <label id="otherIdWrap" class="hidden">Other ID number <em>*</em><input name="other_id_number" maxlength="60" autocomplete="off" placeholder="Enter the number shown on the ID"><small>Enter the exact number on the other identity document.</small></label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">SECTION 02</p><h2>Applicant's origin</h2></div><span class="section-count">Select state first</span></div>
+        <div class="form-grid">
+          <label>State of origin <em>*</em><select name="origin_state" data-nigeria-state required><option value="">Choose state</option></select></label>
+          <label>LGA of origin <em>*</em><select name="origin_lga" data-lga-select data-state-source="origin_state" required><option value="">Choose state first</option></select></label>
+          <label class="span-2">Town / locality of origin <em>*</em><input name="origin_town" required maxlength="100" placeholder="e.g. Ijebu Ode"></label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">SECTION 03</p><h2>Birth details</h2></div><span class="section-count">Country, state & locality</span></div>
+        <label class="toggle-row"><input type="checkbox" name="birth_same_as_origin" id="birthSameAsOrigin"><span><strong>Same as applicant's origin</strong><small>Copy the applicant's origin state, LGA and town into birth details. Untick to clear the copied details.</small></span></label>
+        <div class="form-grid">
+          <label>Country of birth <em>*</em><input name="birth_country_search" id="birthCountrySearch" list="countryOptions" autocomplete="off" required placeholder="Search country"><datalist id="countryOptions"></datalist><input type="hidden" name="birth_country" value="63"></label>
+          <label id="birthStateWrap">State / province of birth <span id="birthStateRequired"></span><select name="birth_state" id="birthState"><option value="">Choose country first</option></select><small id="birthStateHint">States/provinces depend on the selected country.</small></label>
+          <label id="birthLgaWrap">LGA of birth <em>*</em><select name="birth_lga" id="birthLga"><option value="">Choose state first</option></select><small>Shown for Nigerian birthplace only.</small></label>
+          <label class="span-2">Town / locality of birth <em>*</em><input name="birth_town" maxlength="100" required placeholder="Enter the actual town or locality"></label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">SECTION 04</p><h2>Father's information</h2></div><span class="section-count">Parent details</span></div>
+        <div class="form-grid">
+          <label>Father's surname <em>*</em><input name="father_surname" maxlength="80" required></label>
+          <label>Father's first name <em>*</em><input name="father_firstname" maxlength="80" required></label>
+          <label>Father's town / locality <em>*</em><input name="father_town" maxlength="100" required></label>
+          <label>Father's state of origin <em>*</em><select name="father_state" data-nigeria-state required><option value="">Choose state</option></select></label>
+          <label>LGA of father's origin <em>*</em><select name="father_lga" data-lga-select data-state-source="father_state" required><option value="">Choose state first</option></select></label>
+          <label class="toggle-row compact"><input type="checkbox" name="father_same_as_origin" id="fatherSameAsOrigin"><span><strong>Same as applicant's origin</strong><small>Copy the applicant's origin state, LGA and town. Untick to clear the copied details.</small></span></label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">SECTION 05</p><h2>Mother's information</h2></div><span class="section-count">Parent details</span></div>
+        <div class="form-grid">
+          <label>Mother's surname <em>*</em><input name="mother_surname" maxlength="80" required></label>
+          <label>Mother's first name <em>*</em><input name="mother_firstname" maxlength="80" required></label>
+          <label>Mother's maiden name <em>*</em><input name="mother_maiden_name" maxlength="80" required></label>
+          <label>Mother's town / locality <em>*</em><input name="mother_town" maxlength="100" required></label>
+          <label>Mother's state of origin <em>*</em><select name="mother_state" data-nigeria-state required><option value="">Choose state</option></select></label>
+          <label>LGA of mother's origin <em>*</em><select name="mother_lga" data-lga-select data-state-source="mother_state" required><option value="">Choose state first</option></select></label>
+          <label class="toggle-row compact"><input type="checkbox" name="mother_same_as_origin" id="motherSameAsOrigin"><span><strong>Same as applicant's origin</strong><small>Copy the applicant's origin state, LGA and town. Untick to clear the copied details.</small></span></label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">SECTION 06</p><h2>Contact and address</h2></div><span class="section-count">Applicant contact</span></div>
+        <div class="form-grid">
+          <label>Residential address <em>*</em><input name="residence_address" value="LAGOS" maxlength="50" required><small>Maximum 50 characters.</small></label>
+          <label>Mobile number<input name="applicant_phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" pattern="(090|091|080|081|070|071)[0-9]{8}" placeholder="08012345678"><small>Use 11 digits starting with 090, 091, 080, 081, 070 or 071.</small></label>
+          <label class="span-2">Email address<input name="applicant_email" type="email" autocomplete="email" placeholder="name@example.com"><small>If omitted, a placeholder email is generated from the applicant's name.</small></label>
+        </div>
+      </section>
+
+      <label class="consent-row"><input type="checkbox" name="consent" value="yes" required><span>I confirm that I am the applicant or am authorised to provide this information, that it is accurate, and that I consent to its use to prepare this application. <em>*</em></span></label>
+      <label class="hp-field" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label>
+      <div class="form-actions"><span class="required-note"><em>*</em> Required fields</span><button class="primary-button" type="button" id="reviewBtn">Review application <span>→</span></button></div>
+    </div>
+
+    <section id="previewView" class="hidden">
+      <div class="panel"><div class="panel-heading"><div><p class="eyebrow">FINAL CHECK</p><h2>Review your information</h2></div><span class="pill">Preview</span></div><p class="helper">Check every detail carefully. Your receipt will show the information in readable form.</p><div id="customerPreview" class="preview-grid"></div><div id="reviewWarnings" class="review-warnings hidden"></div></div>
+      <div class="form-actions"><button class="secondary-button" type="button" id="editBtn">← Edit information</button><button class="primary-button" type="button" id="submitBtn">Submit application <span>→</span></button></div>
+      <p class="fine-print">The application will be sent for administrator review. The internal registration JSON is not shown on this customer page.</p>
+    </section>
+  </form>
+
+  <section id="receiptView" class="panel hidden"><div class="success-icon">✓</div><p class="eyebrow">APPLICATION RECEIVED</p><h2>Thank you. Your application has been submitted.</h2><p class="helper">Keep this readable copy for your records.</p><div id="receiptContent"></div><div class="form-actions"><button class="secondary-button" id="printReceiptBtn" type="button">Print / Save as PDF</button><button class="primary-button" id="startAnotherBtn" type="button">Start another application</button></div></section>
+  <footer>Adult Attestation application portal · Keep your application details private.</footer>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
