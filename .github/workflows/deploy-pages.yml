@@ -56,6 +56,133 @@ jobs:
             DRAFT_TTL_DAYS: 30
           };
           EOF
+      - name: Add admin access-key gate and protect the dashboard route
+        run: |
+          set -euo pipefail
+          portal="extracted/adult-attestation-portal"
+          test -f "$portal/admin.html"
+          cp "$portal/admin.html" "$portal/admin8735628293.html"
+          cat > "$portal/admin.html" <<'EOF'
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <meta name="robots" content="noindex,nofollow">
+            <title>Administrator Access</title>
+            <script src="config.js"></script>
+            <style>
+              *{box-sizing:border-box}
+              body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff;color:#171717;font-family:Arial,Helvetica,sans-serif;padding:24px}
+              main{width:min(100%,390px);text-align:center}
+              h1{font-size:23px;margin:0 0 24px;font-weight:650}
+              input{width:100%;height:52px;border:1px solid #c9c9c9;border-radius:8px;padding:0 14px;font-size:17px;outline:none}
+              input:focus{border-color:#333;box-shadow:0 0 0 2px #ddd}
+              button{width:100%;height:50px;margin-top:14px;border:0;border-radius:8px;background:#171717;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+              button:disabled{opacity:.6;cursor:wait}
+              #message{min-height:24px;margin:14px 0 0;color:#b42318;font-size:14px}
+            </style>
+          </head>
+          <body>
+            <main>
+              <h1>Administrator Access</h1>
+              <form id="access-form" autocomplete="off">
+                <input id="access-key" type="password" placeholder="Enter access key" aria-label="Access key" autocomplete="new-password" required autofocus>
+                <button id="submit-button" type="submit">Submit</button>
+              </form>
+              <p id="message" role="alert"></p>
+            </main>
+            <script>
+              (() => {
+                const form = document.getElementById("access-form");
+                const input = document.getElementById("access-key");
+                const button = document.getElementById("submit-button");
+                const message = document.getElementById("message");
+                if (new URLSearchParams(location.search).has("expired")) {
+                  message.textContent = "Your admin access expired. Enter the key again.";
+                }
+                form.addEventListener("submit", async (event) => {
+                  event.preventDefault();
+                  const key = input.value;
+                  if (!key) return;
+                  button.disabled = true;
+                  button.textContent = "Checking…";
+                  message.textContent = "";
+                  try {
+                    const config = window.APP_CONFIG || {};
+                    if (!config.SUPABASE_URL || !config.SUPABASE_ANON_KEY) {
+                      throw new Error("The access service is not configured.");
+                    }
+                    const response = await fetch(config.SUPABASE_URL + "/functions/v1/admin-access-gate", {
+                      method: "POST",
+                      headers: {
+                        "Content-Type": "application/json",
+                        "apikey": config.SUPABASE_ANON_KEY
+                      },
+                      body: JSON.stringify({ action: "check_key", key })
+                    });
+                    const result = await response.json();
+                    input.value = "";
+                    if (!response.ok || !result.token) {
+                      throw new Error(result.error || "The access key is incorrect.");
+                    }
+                    sessionStorage.setItem("npc_admin_gate_token", result.token);
+                    location.replace("./admin8735628293.html");
+                  } catch (error) {
+                    message.textContent = error instanceof Error ? error.message : "Unable to verify the access key.";
+                    button.disabled = false;
+                    button.textContent = "Submit";
+                    input.focus();
+                  }
+                });
+              })();
+            </script>
+          </body>
+          </html>
+          EOF
+          cat > "$portal/admin-gate-guard.js" <<'EOF'
+          (() => {
+            document.documentElement.style.visibility = "hidden";
+            const token = sessionStorage.getItem("npc_admin_gate_token");
+            const config = window.APP_CONFIG || {};
+            const returnToGate = () => {
+              sessionStorage.removeItem("npc_admin_gate_token");
+              location.replace("./admin.html?expired=1");
+            };
+            if (!token || !config.SUPABASE_URL || !config.SUPABASE_ANON_KEY) {
+              returnToGate();
+              return;
+            }
+            fetch(config.SUPABASE_URL + "/functions/v1/admin-access-gate", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "apikey": config.SUPABASE_ANON_KEY
+              },
+              body: JSON.stringify({ action: "verify_token", token })
+            }).then(async (response) => {
+              const result = await response.json();
+              if (!response.ok || result.valid !== true) {
+                returnToGate();
+                return;
+              }
+              document.documentElement.style.visibility = "visible";
+            }).catch(returnToGate);
+          })();
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          target = Path("extracted/adult-attestation-portal/admin8735628293.html")
+          html = target.read_text(encoding="utf-8")
+          if "admin-gate-guard.js" not in html:
+              match = re.search(r"<head[^>]*>", html, flags=re.IGNORECASE)
+              if not match:
+                  raise SystemExit("Could not find the admin page head element.")
+              injection = match.group(0) + '\n<script src="config.js"></script>\n<script src="admin-gate-guard.js"></script>'
+              html = html[:match.start()] + injection + html[match.end():]
+              target.write_text(html, encoding="utf-8")
+          PY
       - name: Copy portal to Pages output
         run: cp -a extracted/adult-attestation-portal/. _site/
       - name: Configure Pages
