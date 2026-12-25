@@ -52,14 +52,13 @@ jobs:
           cp portal-overrides/form-ux-fixes.js "$portal/form-ux-fixes.js"
           python3 - <<'PY'
           from pathlib import Path
-          import re
           target = Path("extracted/adult-attestation-portal/index.html")
           html = target.read_text(encoding="utf-8")
           if "form-ux-fixes.js" not in html:
-              match = re.search(r'<script\\b[^>]*\\bsrc=["\\']app\\.js["\\'][^>]*>\\s*</script>', html, flags=re.IGNORECASE)
-              if not match:
+              marker = '<script defer src="app.js"></script>'
+              if marker not in html:
                   raise SystemExit("Could not find the portal app.js script tag.")
-              html = html[:match.end()] + '\\n  <script defer src="form-ux-fixes.js"></script>' + html[match.end():]
+              html = html.replace(marker, marker + '\\n  <script defer src="form-ux-fixes.js"></script>', 1)
               target.write_text(html, encoding="utf-8")
           PY
       - name: Configure the portal for the dedicated Supabase project
