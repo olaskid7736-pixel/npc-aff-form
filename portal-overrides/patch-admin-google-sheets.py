@@ -3,6 +3,17 @@ from pathlib import Path
 target = Path("extracted/adult-attestation-portal/admin.js")
 source = target.read_text(encoding="utf-8")
 
+# Add the human-readable copy button to the existing admin detail toolbar.
+html_target = Path("extracted/adult-attestation-portal/admin.html")
+html = html_target.read_text(encoding="utf-8")
+copy_button = '<button class="secondary-button" id="copyFormBtn">Copy Form</button> '
+copy_json_button = '<button class="secondary-button" id="copyJsonBtn">Copy JSON</button>'
+if 'id="copyFormBtn"' not in html:
+    if copy_json_button not in html:
+        raise SystemExit("Could not find the Copy JSON button in admin.html.")
+    html = html.replace(copy_json_button, copy_button + copy_json_button, 1)
+    html_target.write_text(html, encoding="utf-8")
+
 start = source.find("async function loadRows(){")
 end = source.find("\nfunction selectRow", start)
 if start < 0 or end < 0:
@@ -58,6 +69,55 @@ if handler_start < 0 or handler_end < 0:
     raise SystemExit("Could not locate the existing status handler. No file changed.")
 new_status = """$('#saveStatusBtn').addEventListener('click',async()=>{if(!selected)return;const status=$('#statusSelect').value;const {data,error}=await client.functions.invoke('admin-google-sheets',{body:{action:'update_status',applicationId:selected.id,status}});if(error||!data||data.ok!==true){toast(error?.message||data?.error||'Unable to update status');return}selected.status=status;toast('Status updated');await loadRows()});"""
 source = source[:handler_start] + new_status + source[handler_end:]
+
+# Copy customer form data as readable field: value lines.
+copy_listener = r"""
+$('#copyFormBtn').addEventListener('click', async () => {
+  if (!selected) return;
+  const lines = [];
+  const formCopy = selected.customer_copy || {};
+  Object.entries(formCopy).forEach(([section, fields]) => {
+    lines.push(section);
+    (Array.isArray(fields) ? fields : []).forEach(field => {
+      let key, value;
+      if (Array.isArray(field)) {
+        [key, value] = field;
+      } else if (field && typeof field === 'object') {
+        key = field.label || field.key || 'Field';
+        value = field.value;
+      } else {
+        key = 'Field';
+        value = field;
+      }
+      if (value === null || value === undefined || value === '') value = 'Not provided';
+      else if (typeof value === 'object') value = JSON.stringify(value);
+      lines.push(String(key) + ': ' + String(value));
+    });
+    lines.push('');
+  });
+
+  // Fallback for older records that have no customer-copy summary.
+  if (!lines.length) {
+    Object.entries(selected.payload || {}).forEach(([key, value]) => {
+      if (value && typeof value === 'object') value = JSON.stringify(value);
+      lines.push(key.replace(/_/g, ' ') + ': ' + (value == null || value === '' ? 'Not provided' : String(value)));
+    });
+  }
+
+  try {
+    await navigator.clipboard.writeText(lines.join('\\n').trim());
+    toast('Form copied');
+  } catch (_) {
+    toast('Unable to copy form. Check browser clipboard permission.');
+  }
+});
+"""
+if "id='copyFormBtn'" not in source:
+    marker = "$('#copyJsonBtn').addEventListener"
+    position = source.find(marker)
+    if position < 0:
+        raise SystemExit("Could not find Copy JSON handler in admin.js.")
+    source = source[:position] + copy_listener + "\\n" + source[position:]
 
 target.write_text(source, encoding="utf-8")
 print("Updated original admin.js: Supabase Auth retained; application reads/status writes now use Google Sheets.")
