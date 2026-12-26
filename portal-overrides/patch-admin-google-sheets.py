@@ -105,19 +105,19 @@ $('#copyFormBtn').addEventListener('click', async () => {
   }
 
   try {
-    await navigator.clipboard.writeText(lines.join('\\n').trim());
+    await navigator.clipboard.writeText(lines.join('\n').trim());
     toast('Form copied');
   } catch (_) {
     toast('Unable to copy form. Check browser clipboard permission.');
   }
 });
 """
-if "id='copyFormBtn'" not in source:
+if "copyFormBtn" not in source:
     marker = "$('#copyJsonBtn').addEventListener"
     position = source.find(marker)
     if position < 0:
         raise SystemExit("Could not find Copy JSON handler in admin.js.")
-    source = source[:position] + copy_listener + "\\n" + source[position:]
+    source = source[:position] + copy_listener + "\n" + source[position:]
 
 target.write_text(source, encoding="utf-8")
 print("Updated original admin.js: Supabase Auth retained; application reads/status writes now use Google Sheets.")
