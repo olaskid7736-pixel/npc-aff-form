@@ -83,7 +83,11 @@ jobs:
           set -euo pipefail
           portal="extracted/adult-attestation-portal"
           test -f "$portal/admin.html"
-          cp "$portal/admin.html" "$portal/admin8735628293.html"
+          cp "$portal/admin.html" "$portal/applications.html"
+          cat > "$portal/admin8735628293.html" <<'EOF'
+          <!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Redirecting</title></head>
+          <body><script>location.replace("./applications.html");</script></body></html>
+          EOF
           cat > "$portal/admin.html" <<'EOF'
           <!doctype html>
           <html lang="en">
@@ -149,7 +153,7 @@ jobs:
                       throw new Error(result.error || "The access key is incorrect.");
                     }
                     sessionStorage.setItem("npc_admin_gate_token", result.token);
-                    location.replace("./admin8735628293.html");
+                    location.replace("./applications.html");
                   } catch (error) {
                     message.textContent = error instanceof Error ? error.message : "Unable to verify the access key.";
                     button.disabled = false;
@@ -195,7 +199,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
-          target = Path("extracted/adult-attestation-portal/admin8735628293.html")
+          target = Path("extracted/adult-attestation-portal/applications.html")
           html = target.read_text(encoding="utf-8")
           if "admin-gate-guard.js" not in html:
               match = re.search(r"<head[^>]*>", html, flags=re.IGNORECASE)
