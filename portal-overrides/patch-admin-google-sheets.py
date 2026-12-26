@@ -32,16 +32,49 @@ replacement = r"""async function loadRows(){
     warnings: item.warnings || []
   })).filter(item => item.id);
 
-  $("#countText").textContent = rows.length + " application(s) · newest first · Google Sheets";
   const body = $("#applicationRows");
+  const table = body.closest("table");
+  if (!document.querySelector("#applicationSearchInput") && table && table.parentNode) {
+    const searchWrap = document.createElement("div");
+    searchWrap.style.cssText = "display:flex;gap:10px;align-items:center;margin:0 0 14px;flex-wrap:wrap";
+    const search = document.createElement("input");
+    search.type = "search";
+    search.id = "applicationSearchInput";
+    search.placeholder = "Search applicant name or application number...";
+    search.setAttribute("aria-label", "Search applications");
+    search.style.cssText = "width:min(100%,420px);padding:12px 14px;border:1px solid #d8e0e8;border-radius:10px;font:inherit;background:#fff;color:#14283b";
+    search.addEventListener("input", () => {
+      window.__npcAdminSearchTerm = search.value.trim().toLowerCase();
+      renderApplicationRows();
+    });
+    searchWrap.appendChild(search);
+    table.parentNode.insertBefore(searchWrap, table);
+  }
+  renderApplicationRows();
+}
+
+function renderApplicationRows(){
+  const body = $("#applicationRows");
+  const term = String(window.__npcAdminSearchTerm || "").trim().toLowerCase();
+  const filtered = rows.filter(row =>
+    [row.applicant_name, row.application_number, row.id]
+      .some(value => String(value || "").toLowerCase().includes(term))
+  );
+  $("#countText").textContent = term
+    ? filtered.length + " of " + rows.length + " application(s) · matching search"
+    : rows.length + " application(s) · newest first · Google Sheets";
   body.innerHTML = "";
-  if (!rows.length) {
-    body.innerHTML = '<tr><td colspan="4" class="empty-state">No applications received yet.</td></tr>';
-    $("#detailPanel").classList.add("hidden");
-    selected = null;
+  if (!filtered.length) {
+    body.innerHTML = '<tr><td colspan="4" class="empty-state">' +
+      (term ? "No matching applications found." : "No applications received yet.") +
+      '</td></tr>';
+    if (!rows.length) {
+      $("#detailPanel").classList.add("hidden");
+      selected = null;
+    }
     return;
   }
-  rows.forEach(row => {
+  filtered.forEach(row => {
     const tr = document.createElement("tr");
     tr.innerHTML = '<td><strong>' + esc(row.applicant_name) + '</strong></td><td>' +
       esc(formatDate(row.created_at)) + '</td><td>' + esc(row.status) +
