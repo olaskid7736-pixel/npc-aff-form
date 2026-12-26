@@ -9,9 +9,9 @@ html = html_target.read_text(encoding="utf-8")
 import re
 copy_button = '<button class="secondary-button" id="copyFormBtn">Copy Form</button> '
 if 'id="copyFormBtn"' not in html:
-    match = re.search(r'<button\\b[^>]*\\bid=["\\']copyJsonBtn["\\'][^>]*>.*?</button>', html, flags=re.IGNORECASE | re.DOTALL)
+    match = re.search(r"""<button\b[^>]*\bid=["']copyJsonBtn["'][^>]*>.*?</button>""", html, flags=re.IGNORECASE | re.DOTALL)
     if not match:
-        match = re.search(r'<button\\b[^>]*>\\s*Copy JSON\\s*</button>', html, flags=re.IGNORECASE | re.DOTALL)
+        match = re.search(r"""<button\b[^>]*>\s*Copy JSON\s*</button>""", html, flags=re.IGNORECASE | re.DOTALL)
     if not match:
         raise SystemExit("Could not locate the Copy JSON button in admin.html.")
     html = html[:match.start()] + copy_button + html[match.start():]
