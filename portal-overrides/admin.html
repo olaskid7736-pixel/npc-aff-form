@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>Admin · Adult NPC and Affidavit Form</title>
+  <title>Applications · Adult NPC and Affidavit Form</title>
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
@@ -24,47 +24,34 @@
       <h1>Applications</h1>
       <p>Review customer submissions and copy the generated Adult Attestation JSON.</p>
     </section>
-    <section id="loginPanel" class="panel">
-      <h2>Admin sign in</h2>
-      <p class="helper">Use your authorised administrator account.</p>
-      <form id="loginForm">
-        <div class="form-grid">
-          <label>Email<input name="email" type="email" required autocomplete="username"></label>
-          <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
-        </div>
-        <div class="form-actions"><span></span><button class="primary-button">Sign in</button></div>
-      </form>
-    </section>
-    <section id="dashboard" class="hidden">
-      <div class="panel">
-        <div class="admin-toolbar">
-          <div><h2>Submitted applications</h2><p class="helper" id="countText">Loading…</p></div>
-          <div><button class="secondary-button" id="refreshBtn">Refresh</button> <button class="secondary-button" id="logoutBtn">Sign out</button></div>
-        </div>
-        <div style="overflow:auto">
-          <table class="admin-list">
-            <thead><tr><th>No.</th><th>Applicant</th><th>Submitted</th><th>Status</th><th>Reference</th></tr></thead>
-            <tbody id="applicationRows"><tr><td colspan="5" class="empty-state">Loading applications…</td></tr></tbody>
-          </table>
-        </div>
+    <section class="panel">
+      <div class="admin-toolbar">
+        <div><h2>Submitted applications</h2><p class="helper" id="countText">Loading applications…</p></div>
+        <div><button class="secondary-button" id="refreshBtn">Refresh</button><button class="secondary-button" id="logoutBtn">Sign out</button></div>
       </div>
-      <section id="detailPanel" class="panel hidden">
-        <div class="admin-toolbar">
-          <div><p class="eyebrow">APPLICATION DETAIL</p><h2 id="detailTitle">Applicant</h2><p class="helper" id="detailMeta"></p></div>
-          <div><button class="secondary-button" id="copyJsonBtn">Copy JSON</button> <button class="secondary-button" id="downloadJsonBtn">Download JSON</button></div>
-        </div>
-        <label class="helper">Application status
-          <select id="statusSelect" class="status-select">
-            <option value="pending_review">Pending review</option>
-            <option value="approved">Approved</option>
-            <option value="needs_correction">Needs correction</option>
-          </select>
-        </label>
-        <button id="saveStatusBtn" class="secondary-button">Save status</button>
-        <h3>Customer information</h3><div id="customerDetail" class="preview-grid"></div>
-        <h3>Review warnings</h3><div id="warningDetail" class="review-warnings">No warnings.</div>
-        <h3>Generated JSON</h3><pre id="jsonView" class="json-box"></pre>
-      </section>
+      <div style="overflow:auto">
+        <table class="admin-list">
+          <thead><tr><th>No.</th><th>Applicant</th><th>Submitted</th><th>Status</th><th>Reference</th></tr></thead>
+          <tbody id="applicationRows"><tr><td colspan="5" class="empty-state">Loading applications…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <section id="detailPanel" class="panel hidden">
+      <div class="admin-toolbar">
+        <div><p class="eyebrow">APPLICATION DETAIL</p><h2 id="detailTitle">Applicant</h2><p class="helper" id="detailMeta"></p></div>
+        <div><button class="secondary-button" id="copyJsonBtn">Copy JSON</button><button class="secondary-button" id="downloadJsonBtn">Download JSON</button></div>
+      </div>
+      <label class="helper">Application status
+        <select id="statusSelect" class="status-select">
+          <option value="pending_review">Pending review</option>
+          <option value="approved">Approved</option>
+          <option value="needs_correction">Needs correction</option>
+        </select>
+      </label>
+      <button id="saveStatusBtn" class="secondary-button">Save status</button>
+      <h3>Customer information</h3><div id="customerDetail" class="preview-grid"></div>
+      <h3>Review warnings</h3><div id="warningDetail" class="review-warnings">No warnings.</div>
+      <h3>Generated JSON</h3><pre id="jsonView" class="json-box"></pre>
     </section>
     <footer>Keep applicant records confidential. Do not share admin access.</footer>
   </main>
