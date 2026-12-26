@@ -199,6 +199,9 @@ jobs:
               html = html[:match.start()] + injection + html[match.end():]
               target.write_text(html, encoding="utf-8")
           PY
+      - name: Keep original Supabase login and route admin records to Google Sheets
+        run: |
+          python3 portal-overrides/patch-admin-google-sheets.py
       - name: Copy portal to Pages output
         run: cp -a extracted/adult-attestation-portal/. _site/
       - name: Configure Pages
