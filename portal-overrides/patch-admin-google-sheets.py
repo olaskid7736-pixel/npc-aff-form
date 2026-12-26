@@ -52,11 +52,12 @@ replacement = r"""async function loadRows(){
 }"""
 source = source[:start] + replacement + source[end:]
 
-old_status = """$('#saveStatusBtn').addEventListener('click',async()=>{if(!selected)return;const status=$('#statusSelect').value;const {error}=await client.from('adult_attestation_submissions').update({status}).eq('id',selected.id);if(error){toast(error.message);return}selected.status=status;toast('Status updated');await loadRows()});"""
+handler_start = source.find("$('#saveStatusBtn')")
+handler_end = source.find("\\n(async()=>", handler_start)
+if handler_start < 0 or handler_end < 0:
+    raise SystemExit("Could not locate the existing status handler. No file changed.")
 new_status = """$('#saveStatusBtn').addEventListener('click',async()=>{if(!selected)return;const status=$('#statusSelect').value;const {data,error}=await client.functions.invoke('admin-google-sheets',{body:{action:'update_status',applicationId:selected.id,status}});if(error||!data||data.ok!==true){toast(error?.message||data?.error||'Unable to update status');return}selected.status=status;toast('Status updated');await loadRows()});"""
-if old_status not in source:
-    raise SystemExit("Could not locate the original status updater. No file changed.")
-source = source.replace(old_status, new_status, 1)
+source = source[:handler_start] + new_status + source[handler_end:]
 
 target.write_text(source, encoding="utf-8")
 print("Updated original admin.js: Supabase Auth retained; application reads/status writes now use Google Sheets.")
