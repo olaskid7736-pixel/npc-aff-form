@@ -61,7 +61,9 @@ source = source[:handler_start] + new_status + source[handler_end:]
 
 # Copy customer form data as readable field: value lines.
 copy_listener = r"""
-const copyFormToolbar = document.querySelector("#detailPanel .admin-toolbar > div:last-child");
+const copyFormToolbar = document.querySelector("#detailPanel .admin-toolbar > div:last-child") ||
+  document.querySelector("#detailPanel .admin-toolbar") ||
+  document.querySelector("#detailPanel");
 if (copyFormToolbar && !document.querySelector("#copyFormBtn")) {
   const copyFormButton = document.createElement("button");
   copyFormButton.type = "button";
@@ -70,7 +72,8 @@ if (copyFormToolbar && !document.querySelector("#copyFormBtn")) {
   copyFormButton.textContent = "Copy Form";
   copyFormToolbar.insertBefore(copyFormButton, copyFormToolbar.firstChild);
 }
-$('#copyFormBtn').addEventListener('click', async () => {
+const copyFormButtonElement = document.querySelector("#copyFormBtn");
+if (copyFormButtonElement) copyFormButtonElement.addEventListener('click', async () => {
   if (!selected) return;
   const lines = [];
   const formCopy = selected.customer_copy || {};
