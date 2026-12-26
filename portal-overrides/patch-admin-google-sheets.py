@@ -6,14 +6,16 @@ source = target.read_text(encoding="utf-8")
 # Add the human-readable copy button to the existing admin detail toolbar.
 html_target = Path("extracted/adult-attestation-portal/admin.html")
 html = html_target.read_text(encoding="utf-8")
-copy_button = '<button class="secondary-button" id="copyFormBtn">Copy Form</button> '
+copy_button = '<button class="secondary-button" id="copyFormBtn">Copy Form</button>'
 if 'id="copyFormBtn"' not in html:
-    text_position = html.find("Copy JSON")
-    closing_position = html.find("</button>", text_position)
-    if text_position < 0 or closing_position < 0:
-        raise SystemExit("Could not locate the Copy JSON control in admin.html.")
-    insert_position = closing_position + len("</button>")
-    html = html[:insert_position] + " " + copy_button + html[insert_position:]
+    detail_meta_position = html.find('id="detailMeta"')
+    if detail_meta_position < 0:
+        raise SystemExit("Could not locate the application detail header in admin.html.")
+    paragraph_end = html.find("</p>", detail_meta_position)
+    if paragraph_end < 0:
+        raise SystemExit("Could not locate the end of the application detail header.")
+    insert_position = paragraph_end + len("</p>")
+    html = html[:insert_position] + copy_button + html[insert_position:]
     html_target.write_text(html, encoding="utf-8")
 
 start = source.find("async function loadRows(){")
