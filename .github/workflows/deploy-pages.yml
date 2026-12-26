@@ -202,6 +202,25 @@ jobs:
       - name: Keep original Supabase login and route admin records to Google Sheets
         run: |
           python3 portal-overrides/patch-admin-google-sheets.py
+      - name: Inspect customer receipt copy and share handlers
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path("extracted/adult-attestation-portal/app.js")
+          if not path.exists():
+              raise SystemExit("app.js not found")
+          lines = path.read_text(encoding="utf-8").splitlines()
+          hits = [i for i, line in enumerate(lines) if re.search(r"copy|share|clipboard|navigator\\.share|receipt|submitted", line, re.I)]
+          shown = set()
+          for i in hits:
+              lo, hi = max(0, i-4), min(len(lines), i+8)
+              for n in range(lo, hi):
+                  if n not in shown:
+                      print(f"{n+1}: {lines[n]}")
+                      shown.add(n)
+              print("---")
+          PY
       - name: Copy portal to Pages output
         run: cp -a extracted/adult-attestation-portal/. _site/
       - name: Configure Pages
