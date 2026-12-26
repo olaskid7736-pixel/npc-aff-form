@@ -45,12 +45,6 @@ jobs:
           base64 --decode /tmp/portal-adjustments-8.patch.gz.b64 | gzip -dc | patch --batch -p1 -d extracted
           cat portal-overrides/patch9-*.b64 > /tmp/portal-adjustments-9.patch.gz.b64
           base64 --decode /tmp/portal-adjustments-9.patch.gz.b64 | gzip -dc | patch --batch -p1 -d extracted
-      - name: Install Google Sheets-backed admin dashboard
-        run: |
-          set -euo pipefail
-          portal="extracted/adult-attestation-portal"
-          cp portal-overrides/admin.html "$portal/admin.html"
-          cp portal-overrides/admin.js "$portal/admin.js"
       - name: Install state-selection and receipt-persistence fixes
         run: |
           set -euo pipefail
@@ -64,7 +58,7 @@ jobs:
               marker = '<script defer src="app.js"></script>'
               if marker not in html:
                   raise SystemExit("Could not find the portal app.js script tag.")
-              html = html.replace(marker, marker + '\n  <script defer src="form-ux-fixes.js"></script>', 1)
+              html = html.replace(marker, marker + '\\n  <script defer src="form-ux-fixes.js"></script>', 1)
               target.write_text(html, encoding="utf-8")
           PY
       - name: Configure the portal for the dedicated Supabase project
@@ -83,11 +77,7 @@ jobs:
           set -euo pipefail
           portal="extracted/adult-attestation-portal"
           test -f "$portal/admin.html"
-          cp "$portal/admin.html" "$portal/applications.html"
-          cat > "$portal/admin8735628293.html" <<'EOF'
-          <!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Redirecting</title></head>
-          <body><script>location.replace("./applications.html");</script></body></html>
-          EOF
+          cp "$portal/admin.html" "$portal/admin8735628293.html"
           cat > "$portal/admin.html" <<'EOF'
           <!doctype html>
           <html lang="en">
@@ -153,7 +143,7 @@ jobs:
                       throw new Error(result.error || "The access key is incorrect.");
                     }
                     sessionStorage.setItem("npc_admin_gate_token", result.token);
-                    location.replace("./applications.html");
+                    location.replace("./admin8735628293.html");
                   } catch (error) {
                     message.textContent = error instanceof Error ? error.message : "Unable to verify the access key.";
                     button.disabled = false;
@@ -199,7 +189,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
-          target = Path("extracted/adult-attestation-portal/applications.html")
+          target = Path("extracted/adult-attestation-portal/admin8735628293.html")
           html = target.read_text(encoding="utf-8")
           if "admin-gate-guard.js" not in html:
               match = re.search(r"<head[^>]*>", html, flags=re.IGNORECASE)
