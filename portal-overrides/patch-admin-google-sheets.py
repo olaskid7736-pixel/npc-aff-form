@@ -53,7 +53,7 @@ replacement = r"""async function loadRows(){
 source = source[:start] + replacement + source[end:]
 
 handler_start = source.find("$('#saveStatusBtn')")
-handler_end = source.find("\\n(async()=>", handler_start)
+handler_end = source.find("\n(async()=>", handler_start)
 if handler_start < 0 or handler_end < 0:
     raise SystemExit("Could not locate the existing status handler. No file changed.")
 new_status = """$('#saveStatusBtn').addEventListener('click',async()=>{if(!selected)return;const status=$('#statusSelect').value;const {data,error}=await client.functions.invoke('admin-google-sheets',{body:{action:'update_status',applicationId:selected.id,status}});if(error||!data||data.ok!==true){toast(error?.message||data?.error||'Unable to update status');return}selected.status=status;toast('Status updated');await loadRows()});"""
