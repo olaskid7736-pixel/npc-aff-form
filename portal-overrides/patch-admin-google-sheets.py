@@ -3,21 +3,6 @@ from pathlib import Path
 target = Path("extracted/adult-attestation-portal/admin.js")
 source = target.read_text(encoding="utf-8")
 
-# Add the human-readable copy button to the existing admin detail toolbar.
-html_target = Path("extracted/adult-attestation-portal/admin.html")
-html = html_target.read_text(encoding="utf-8")
-copy_button = '<button class="secondary-button" id="copyFormBtn">Copy Form</button>'
-if 'id="copyFormBtn"' not in html:
-    detail_meta_position = html.find('id="detailMeta"')
-    if detail_meta_position < 0:
-        raise SystemExit("Could not locate the application detail header in admin.html.")
-    paragraph_end = html.find("</p>", detail_meta_position)
-    if paragraph_end < 0:
-        raise SystemExit("Could not locate the end of the application detail header.")
-    insert_position = paragraph_end + len("</p>")
-    html = html[:insert_position] + copy_button + html[insert_position:]
-    html_target.write_text(html, encoding="utf-8")
-
 start = source.find("async function loadRows(){")
 end = source.find("\nfunction selectRow", start)
 if start < 0 or end < 0:
@@ -76,6 +61,15 @@ source = source[:handler_start] + new_status + source[handler_end:]
 
 # Copy customer form data as readable field: value lines.
 copy_listener = r"""
+const copyFormToolbar = document.querySelector("#detailPanel .admin-toolbar > div:last-child");
+if (copyFormToolbar && !document.querySelector("#copyFormBtn")) {
+  const copyFormButton = document.createElement("button");
+  copyFormButton.type = "button";
+  copyFormButton.className = "secondary-button";
+  copyFormButton.id = "copyFormBtn";
+  copyFormButton.textContent = "Copy Form";
+  copyFormToolbar.insertBefore(copyFormButton, copyFormToolbar.firstChild);
+}
 $('#copyFormBtn').addEventListener('click', async () => {
   if (!selected) return;
   const lines = [];
