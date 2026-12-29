@@ -202,6 +202,10 @@ jobs:
       - name: Keep original Supabase login and route admin records to Google Sheets
         run: |
           python3 portal-overrides/patch-admin-google-sheets.py
+      - name: Install GPref and Link service page
+        run: |
+          mkdir -p extracted/adult-attestation-portal/gprefandlink
+          cp portal-overrides/gprefandlink/index.html extracted/adult-attestation-portal/gprefandlink/index.html
       - name: Copy portal to Pages output
         run: cp -a extracted/adult-attestation-portal/. _site/
       - name: Configure Pages
