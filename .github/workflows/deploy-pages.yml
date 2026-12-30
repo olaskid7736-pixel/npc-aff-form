@@ -208,22 +208,21 @@ jobs:
           cp portal-overrides/gprefandlink/index.html extracted/adult-attestation-portal/gprefandlink/index.html
       - name: Copy portal to Pages output
         run: cp -a extracted/adult-attestation-portal/. _site/
-      - name: Fix stray newline text and install O TECH favicon
+      - name: Remove stray newline text and install O TECH favicon
         run: |
           cp portal-overrides/favicon.svg _site/favicon.svg
           python3 - <<'PY'
           from pathlib import Path
           import re
-          for target in Path('_site').rglob('*.html'):
-              html = target.read_text(encoding='utf-8')
-              html = html.replace('\\\\n \\\\n', '')
-              html = html.replace('\\\\n\\\\n', '')
-              html = html.replace('\\\\n', '')
+          for target in Path("_site").rglob("*.html"):
+              html = target.read_text(encoding="utf-8")
+              # Remove literal backslash-n text accidentally rendered in the page.
+              html = html.replace("\\n", "")
               if 'href="/favicon.svg"' not in html:
-                  match = re.search(r'<head[^>]*>', html, flags=re.IGNORECASE)
+                  match = re.search(r"<head[^>]*>", html, flags=re.IGNORECASE)
                   if match:
-                      html = html[:match.end()] + '\\n  <link rel="icon" type="image/svg+xml" href="/favicon.svg">' + html[match.end():]
-              target.write_text(html, encoding='utf-8')
+                      html = html[:match.end()] + '\n  <link rel="icon" type="image/svg+xml" href="/favicon.svg">' + html[match.end():]
+              target.write_text(html, encoding="utf-8")
           PY
       - name: Configure Pages
         uses: actions/configure-pages@v5
