@@ -6,6 +6,8 @@
 <h1>GPref and Link</h1><p class="muted">Private payment-link generator</p>
 <section id="auth"><label for="key">Authorization key</label><input id="key" type="password" autocomplete="current-password" placeholder="Enter admin authorization key"><div class="row"><button id="unlock">Continue</button></div><p id="authMsg" class="error"></p></section>
 <section id="app" class="hidden">
+<div class="category-switch" aria-label="Payment category"><button type="button" id="catAS" class="selected">AS</button><button type="button" id="catBR" class="secondary">BR</button><button type="button" id="catBN" class="secondary">BN</button></div>
+<p id="categoryNote" class="muted">Adult Attestation payment links</p>
 <label for="count">How many payment links? (1–20)</label><input id="count" type="number" min="1" max="20" value="1">
 <label class="toggle"><input id="customToggle" type="checkbox"> Use a different receipt email</label>
 <div id="emailWrap" class="hidden"><label for="email">Receipt email</label><input id="email" type="email" placeholder="Enter email address"></div>
