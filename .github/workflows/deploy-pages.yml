@@ -50,16 +50,20 @@ jobs:
           set -euo pipefail
           portal="extracted/adult-attestation-portal"
           cp portal-overrides/form-ux-fixes.js "$portal/form-ux-fixes.js"
+          cp portal-overrides/date-of-birth-layout.js "$portal/date-of-birth-layout.js"
           python3 - <<'PY'
           from pathlib import Path
           target = Path("extracted/adult-attestation-portal/index.html")
           html = target.read_text(encoding="utf-8")
+          marker = '<script defer src="app.js"></script>'
+          if marker not in html:
+              raise SystemExit("Could not find the portal app.js script tag.")
+          additions = '\\n  <script defer src="form-ux-fixes.js"></script>\\n  <script defer src="date-of-birth-layout.js"></script>'
           if "form-ux-fixes.js" not in html:
-              marker = '<script defer src="app.js"></script>'
-              if marker not in html:
-                  raise SystemExit("Could not find the portal app.js script tag.")
-              html = html.replace(marker, marker + '\\n  <script defer src="form-ux-fixes.js"></script>', 1)
-              target.write_text(html, encoding="utf-8")
+              html = html.replace(marker, marker + additions, 1)
+          elif "date-of-birth-layout.js" not in html:
+              html = html.replace('form-ux-fixes.js"></script>', 'form-ux-fixes.js"></script>\\n  <script defer src="date-of-birth-layout.js"></script>', 1)
+          target.write_text(html, encoding="utf-8")
           PY
       - name: Configure the portal for the dedicated Supabase project
         run: |
