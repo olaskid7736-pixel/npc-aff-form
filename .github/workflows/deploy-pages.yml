@@ -45,6 +45,25 @@ jobs:
           base64 --decode /tmp/portal-adjustments-8.patch.gz.b64 | gzip -dc | patch --batch -p1 -d extracted
           cat portal-overrides/patch9-*.b64 > /tmp/portal-adjustments-9.patch.gz.b64
           base64 --decode /tmp/portal-adjustments-9.patch.gz.b64 | gzip -dc | patch --batch -p1 -d extracted
+      - name: Inspect identity and occupation implementation
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("extracted/adult-attestation-portal")
+          for name in ("index.html", "app.js", "admin.html"):
+              p = root / name
+              if not p.exists(): continue
+              lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
+              print("\\n===== " + name + " =====")
+              terms = ("identity", "passport", "id_type", "id_number", "occupation", "date_of_birth")
+              hits = [i for i,line in enumerate(lines) if any(t in line.lower() for t in terms)]
+              shown = set()
+              for i in hits:
+                  for n in range(max(0,i-3), min(len(lines),i+5)):
+                      if n not in shown:
+                          print(f"{n+1}: {lines[n]}")
+                          shown.add(n)
+          PY
       - name: Install state-selection and receipt-persistence fixes
         run: |
           set -euo pipefail
