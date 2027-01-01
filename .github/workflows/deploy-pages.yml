@@ -64,6 +64,10 @@ jobs:
                           print(f"{n+1}: {lines[n]}")
                           shown.add(n)
           PY
+      - name: Apply identity document mapping
+        run: |
+          python3 portal-overrides/apply-identity-mapping.py
+          node --check extracted/adult-attestation-portal/app.js
       - name: Install state-selection and receipt-persistence fixes
         run: |
           set -euo pipefail
