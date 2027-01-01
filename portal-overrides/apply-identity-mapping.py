@@ -14,6 +14,8 @@ new="""<label><span class="field-label">Identity document <em>*</em></span><sele
 if old not in html: raise SystemExit("Identity form markup did not match; stopped safely.")
 html=html.replace(old,new,1)
 html=html.replace('<small>Search above and choose an occupation from the official list. The matching registration ID is assigned automatically.</small>','',1)
+import re
+html=re.sub(r'<small>[^<]*placeholder email is generated[^<]*</small>', '', html, flags=re.I)
 htmlp.write_text(html,encoding="utf-8")
 js=jsp.read_text(encoding="utf-8")
 js=js.replace("occupation_id: '', identity_kind: 'none', religion: ''","occupation_id: '', identity_kind: '6', religion: ''",1)
