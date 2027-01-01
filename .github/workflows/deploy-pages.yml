@@ -234,6 +234,25 @@ jobs:
           for i in hits:
               print(f"ADMIN_LINE_{i+1}: {lines[i][:1200]}")
           PY
+      - name: Inspect admin and submission builders
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          root=Path("extracted/adult-attestation-portal")
+          for name in ("app.js","admin.js"):
+              p=root/name
+              if not p.exists(): continue
+              lines=p.read_text(encoding="utf-8",errors="replace").splitlines()
+              print("SOURCE_BEGIN_"+name)
+              if name=="app.js":
+                  for a,b in ((530,630),(630,730)):
+                      for i in range(a-1,min(b,len(lines))): print(f"{i+1}: {lines[i]}")
+              else:
+                  for i,line in enumerate(lines):
+                      if any(k in line.lower() for k in ("id_type","id_number","payload","json","copyjson","build")):
+                          print(f"{i+1}: {line[:1800]}")
+              print("SOURCE_END_"+name)
+          PY
       - name: Keep original Supabase login and route admin records to Google Sheets
         run: |
           python3 portal-overrides/patch-admin-google-sheets.py
