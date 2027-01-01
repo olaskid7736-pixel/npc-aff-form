@@ -30,7 +30,7 @@ js=js[:a]+"""function updateIdentityUi() {
   Object.entries(fields).forEach(([type, name]) => {
     const field = form.elements[name];
     if (!field) return;
-    field.required = type !== '6' && kind === type;
+    field.required = (type !== '6' && kind === type) || (type === '6' && kind === '6-reference');
     if (kind !== type) field.value = '';
   });
 }
@@ -47,7 +47,7 @@ function getIdentityPayload(data) {
 oldcopy="""      ['Identity document', data.identity_kind === 'passport' ? 'Nigerian passport' : data.identity_kind === 'other' ? 'Other ID' : 'No passport / other ID supplied'],
       ['Identity document number', data.identity_kind === 'passport' ? data.passport_number : data.identity_kind === 'other' ? data.other_id_number : 'Not provided']"""
 newcopy="""      ['Identity document', ({'2':'Nigerian Passport','3':'Other Passport','5':'Other National Identity Card','6':'No ID','6-reference':'Any Identity Reference'})[String(data.identity_kind || '6')]],
-      ['Identity document number', getIdentityPayload(data).id_number],
+      ['Identity document number', getIdentityPayload(data).id_number || 'Generated automatically'],
       ['Identity document type ID', getIdentityPayload(data).id_type]"""
 if oldcopy not in js: raise SystemExit("Customer preview mapping did not match; stopped safely.")
 js=js.replace(oldcopy,newcopy,1)
@@ -62,7 +62,7 @@ oldval="""  if (data.identity_kind === 'passport' && !data.passport_number) {
     return;
   }"""
 newval="""  const identity = getIdentityPayload(data);
-  if (identity.id_type !== 6 && !identity.id_number) {
+  if ((identity.id_type !== 6 || String(data.identity_kind) === '6-reference') && !identity.id_number) {
     const fieldName = ({2:'passport_number',3:'other_passport_number',5:'other_id_number'})[identity.id_type];
     showToast('Enter the selected identity document number.');
     form.elements[fieldName].focus();
