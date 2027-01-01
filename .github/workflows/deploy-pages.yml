@@ -222,6 +222,18 @@ jobs:
               html = html[:match.start()] + injection + html[match.end():]
               target.write_text(html, encoding="utf-8")
           PY
+      - name: Locate admin identity JSON mapping
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("extracted/adult-attestation-portal/admin8735628293.html")
+          if not p.exists(): raise SystemExit("Protected admin source missing")
+          lines=p.read_text(encoding="utf-8",errors="replace").splitlines()
+          terms=("passport_number","other_id_number","identity_kind","id_type","id_number","request_body","requestBody")
+          hits=[i for i,line in enumerate(lines) if any(t.lower() in line.lower() for t in terms)]
+          for i in hits:
+              print(f"ADMIN_LINE_{i+1}: {lines[i][:1200]}")
+          PY
       - name: Keep original Supabase login and route admin records to Google Sheets
         run: |
           python3 portal-overrides/patch-admin-google-sheets.py
