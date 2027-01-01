@@ -24,7 +24,7 @@
       select.classList.add("dob-part");
       select.style.minWidth = "0";
       select.style.width = index === 1 ? "1.35fr" : "1fr";
-      row.appendChild(select);
+      if (select.parentElement !== row) row.appendChild(select);
     });
     dateInput.style.display = "none";
     dateInput.tabIndex = -1;
