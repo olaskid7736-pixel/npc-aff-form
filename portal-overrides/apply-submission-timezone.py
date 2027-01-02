@@ -31,14 +31,31 @@ app.write_text(source, encoding="utf-8")
 admin = root / "admin.js"
 source = admin.read_text(encoding="utf-8")
 helper = r'''
+function readStoredTimeZone(value) {
+  if (typeof value === "string") {
+    try { value = JSON.parse(value); } catch (_) { return ""; }
+  }
+  if (!value || typeof value !== "object") return "";
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      if (Array.isArray(item) && String(item[0] || "").trim().toLowerCase() === "customer time zone" && typeof item[1] === "string") return item[1].trim();
+      const nested = readStoredTimeZone(item);
+      if (nested) return nested;
+    }
+    return "";
+  }
+  for (const [key, item] of Object.entries(value)) {
+    if (/^(customer time zone|customer_timezone|timezone|time_zone|iana timezone)$/i.test(key.trim()) && typeof item === "string" && item.trim()) return item.trim();
+    const nested = readStoredTimeZone(item);
+    if (nested) return nested;
+  }
+  return "";
+}
+
 function formatSubmissionTime(row) {
   const date = new Date(row?.created_at || "");
   if (!Number.isFinite(date.getTime())) return "Time unavailable";
-  const details = row?.customer_copy?.["Submission details"] || [];
-  const zoneEntry = Array.isArray(details) ? details.find(item =>
-    Array.isArray(item) && String(item[0]).toLowerCase() === "customer time zone"
-  ) : null;
-  const zone = zoneEntry && typeof zoneEntry[1] === "string" ? zoneEntry[1] : "";
+  const zone = readStoredTimeZone(row?.customer_copy);
   if (zone) {
     try {
       const formatted = new Intl.DateTimeFormat(undefined, {
@@ -46,17 +63,16 @@ function formatSubmissionTime(row) {
         hour: "numeric", minute: "2-digit", second: "2-digit",
         timeZone: zone
       }).format(date);
-      const offsetPart = new Intl.DateTimeFormat("en-US", {
+      const parts = new Intl.DateTimeFormat("en-US", {
         timeZone: zone, timeZoneName: "longOffset"
-      }).formatToParts(date).find(part => part.type === "timeZoneName");
-      const namePart = new Intl.DateTimeFormat("en-US", {
+      }).formatToParts(date);
+      const offset = (parts.find(part => part.type === "timeZoneName")?.value || "GMT").replace(/^GMT/, "UTC");
+      const longName = new Intl.DateTimeFormat("en-US", {
         timeZone: zone, timeZoneName: "long"
-      }).formatToParts(date).find(part => part.type === "timeZoneName");
-      const offset = (offsetPart?.value || "GMT").replace(/^GMT/, "UTC");
-      const zoneName = namePart?.value || zone;
-      return formatted + " (" + offset + " · " + zoneName + ")";
+      }).formatToParts(date).find(part => part.type === "timeZoneName")?.value || zone;
+      return formatted + " (" + offset + " · " + longName + ")";
     } catch (_) {
-      // Invalid or unavailable timezone data: fall through to UTC.
+      // Invalid timezone: show UTC without guessing the customer's location.
     }
   }
   const utc = new Intl.DateTimeFormat(undefined, {
@@ -93,4 +109,14 @@ elif "rows.sort((a, b)" not in source:
 source = source.replace("formatDate(row.created_at)", "formatSubmissionTime(row)")
 source = source.replace("formatDate(selected.created_at)", "formatSubmissionTime(selected)")
 admin.write_text(source, encoding="utf-8")
+
+# Cache-bust the protected admin script so browsers do not keep an older formatter.
+protected_admin = root / "admin8735628293.html"
+if protected_admin.exists():
+    html = protected_admin.read_text(encoding="utf-8")
+    import re
+    html = re.sub(r'(<script\\b[^>]*src=["\\']admin\\.js)(?:\\?[^"\\']*)?(["\\'])',
+                  r'\\1?v=timezone-long-name-20270102\\2', html)
+    protected_admin.write_text(html, encoding="utf-8")
+
 print("Added server-instant sorting and customer-timezone display to the portal build.")
