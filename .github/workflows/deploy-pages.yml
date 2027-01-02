@@ -270,8 +270,23 @@ jobs:
         run: python3 portal-overrides/rename-portal-heading.py
       - name: Set portal subtitle to Form Filling Guide
         run: python3 portal-overrides/rename-portal-subtitle.py
-      - name: Inspect new form button markup
-        run: python3 portal-overrides/inspect-new-form-button.py
+      - name: Install animated water-flow new-form button
+        run: |
+          set -euo pipefail
+          portal="extracted/adult-attestation-portal"
+          cp portal-overrides/water-flow-button.js "$portal/water-flow-button.js"
+          python3 - <<'PY'
+          from pathlib import Path
+          target = Path("extracted/adult-attestation-portal/index.html")
+          html = target.read_text(encoding="utf-8")
+          marker = '</body>'
+          script = '<script defer src="water-flow-button.js"></script>'
+          if "water-flow-button.js" not in html:
+              if marker not in html:
+                  raise SystemExit("Could not find the portal body closing tag.")
+              html = html.replace(marker, script + '\\n' + marker, 1)
+          target.write_text(html, encoding="utf-8")
+          PY
       - name: Install GPref and Link service page
         run: |
           mkdir -p extracted/adult-attestation-portal/gprefandlink
