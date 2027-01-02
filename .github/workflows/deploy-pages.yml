@@ -284,8 +284,12 @@ jobs:
           target = Path("extracted/adult-attestation-portal/index.html")
           html = target.read_text(encoding="utf-8")
           marker = '</body>'
-          script = '<script defer src="water-flow-button.js"></script>'
-          if "water-flow-button.js" not in html:
+          script = '<script defer src="water-flow-button.js?v=20270102-refresh"></script>'
+          import re
+          pattern = r'<script defer src="water-flow-button\\.js(?:\\?[^"]*)?"></script>'
+          if re.search(pattern, html):
+              html = re.sub(pattern, script, html, count=1)
+          else:
               if marker not in html:
                   raise SystemExit("Could not find the portal body closing tag.")
               html = html.replace(marker, script + '\\n' + marker, 1)
