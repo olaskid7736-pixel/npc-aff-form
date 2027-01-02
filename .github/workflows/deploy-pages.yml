@@ -264,6 +264,8 @@ jobs:
       - name: Keep original Supabase login and route admin records to Google Sheets
         run: |
           python3 portal-overrides/patch-admin-google-sheets.py
+      - name: Apply timezone-aware submission ordering and display
+        run: python3 portal-overrides/apply-submission-timezone.py
       - name: Install GPref and Link service page
         run: |
           mkdir -p extracted/adult-attestation-portal/gprefandlink
