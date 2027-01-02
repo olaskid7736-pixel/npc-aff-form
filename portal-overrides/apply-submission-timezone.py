@@ -5,14 +5,18 @@ root = Path("extracted/adult-attestation-portal")
 app = root / "app.js"
 source = app.read_text(encoding="utf-8")
 old = "body: { customerData: data, customerCopy: buildCustomerCopy(data) }"
-new = """body: {
-        customerData: {
-          ...data,
-          submission_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
-          submission_locale: navigator.language || 'en',
-          submission_utc_offset_minutes: -new Date().getTimezoneOffset()
-        },
-        customerCopy: buildCustomerCopy(data)
+new = """const submissionTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+      const submissionOffsetMinutes = -new Date().getTimezoneOffset();
+      const submissionCustomerCopy = buildCustomerCopy(data);
+      submissionCustomerCopy['Submission details'] = [
+        ['Customer time zone', submissionTimeZone],
+        ['UTC offset at submission', 'UTC' + (submissionOffsetMinutes >= 0 ? '+' : '−') +
+          String(Math.floor(Math.abs(submissionOffsetMinutes) / 60)).padStart(2, '0') + ':' +
+          String(Math.abs(submissionOffsetMinutes) % 60).padStart(2, '0')]
+      ];
+      body: {
+        customerData: data,
+        customerCopy: submissionCustomerCopy
       }"""
 if old in source:
     source = source.replace(old, new, 1)
@@ -26,8 +30,11 @@ helper = r'''
 function formatSubmissionTime(row) {
   const date = new Date(row?.created_at || "");
   if (!Number.isFinite(date.getTime())) return "Time unavailable";
-  const meta = row?.payload?._submission_meta || {};
-  const zone = typeof meta.time_zone === "string" ? meta.time_zone : "";
+  const details = row?.customer_copy?.["Submission details"] || [];
+  const zoneEntry = Array.isArray(details) ? details.find(item =>
+    Array.isArray(item) && String(item[0]).toLowerCase() === "customer time zone"
+  ) : null;
+  const zone = zoneEntry && typeof zoneEntry[1] === "string" ? zoneEntry[1] : "";
   if (zone) {
     try {
       const formatted = new Intl.DateTimeFormat(undefined, {
