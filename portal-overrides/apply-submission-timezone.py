@@ -115,8 +115,8 @@ protected_admin = root / "admin8735628293.html"
 if protected_admin.exists():
     html = protected_admin.read_text(encoding="utf-8")
     import re
-    html = re.sub(r'(<script\\b[^>]*src=["\\']admin\\.js)(?:\\?[^"\\']*)?(["\\'])',
-                  r'\\1?v=timezone-long-name-20270102\\2', html)
+    html = re.sub(r"""(<script\b[^>]*src=["']admin\.js)(?:\?[^"']*)?(["'])""",
+                  r"""\1?v=timezone-long-name-20270102\2""", html)
     protected_admin.write_text(html, encoding="utf-8")
 
 print("Added server-instant sorting and customer-timezone display to the portal build.")
