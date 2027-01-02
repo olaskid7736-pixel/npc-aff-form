@@ -49,8 +49,12 @@ function formatSubmissionTime(row) {
       const offsetPart = new Intl.DateTimeFormat("en-US", {
         timeZone: zone, timeZoneName: "longOffset"
       }).formatToParts(date).find(part => part.type === "timeZoneName");
+      const namePart = new Intl.DateTimeFormat("en-US", {
+        timeZone: zone, timeZoneName: "long"
+      }).formatToParts(date).find(part => part.type === "timeZoneName");
       const offset = (offsetPart?.value || "GMT").replace(/^GMT/, "UTC");
-      return formatted + " (" + offset + " · " + zone + ")";
+      const zoneName = namePart?.value || zone;
+      return formatted + " (" + offset + " · " + zoneName + ")";
     } catch (_) {
       // Invalid or unavailable timezone data: fall through to UTC.
     }
