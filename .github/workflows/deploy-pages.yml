@@ -68,6 +68,10 @@ jobs:
         run: |
           python3 portal-overrides/apply-identity-mapping.py
           node --check extracted/adult-attestation-portal/app.js
+      - name: Hide administrator notes and unnecessary No ID number in customer preview
+        run: |
+          python3 portal-overrides/apply-customer-preview-privacy.py
+          node --check extracted/adult-attestation-portal/app.js
       - name: Install state-selection and receipt-persistence fixes
         run: |
           set -euo pipefail
