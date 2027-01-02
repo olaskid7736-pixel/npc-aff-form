@@ -266,6 +266,8 @@ jobs:
           python3 portal-overrides/patch-admin-google-sheets.py
       - name: Apply timezone-aware submission ordering and display
         run: python3 portal-overrides/apply-submission-timezone.py
+      - name: Rename public portal heading and footer
+        run: python3 portal-overrides/rename-portal-heading.py
       - name: Install GPref and Link service page
         run: |
           mkdir -p extracted/adult-attestation-portal/gprefandlink
