@@ -98,6 +98,14 @@
     observer.observe(document.body, { childList: true, subtree: true });
   }
 
+
+  // Reinitialize the application after the reset handler clears the draft.
+  document.addEventListener("click", event => {
+    const button = event.target?.closest?.("a, button, [role=\"button\"]");
+    if (!button || (button.textContent || "").replace(/\\s+/g, " ").trim().toLowerCase() !== label) return;
+    window.setTimeout(() => window.location.reload(), 450);
+  }, true);
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", start, { once: true });
   } else {
